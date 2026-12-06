@@ -99,13 +99,12 @@
     </div>
   </div>
 
-  <!-- ОСНОВНОЙ ИНТЕРФЕЙС: СПИСОК СЛЕВА + ЧАТ СПРАВА НА ОДНОМ ЭКРАНЕ -->
+  <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
   <div id="appShell" class="hidden h-full w-full flex overflow-hidden">
 
-    <!-- ЛЕВАЯ КОЛОНКА (СПИСОК ЧАТОВ / ПРОФИЛЬ) -->
+    <!-- ЛЕВАЯ КОЛОНКА -->
     <aside id="sidebar" class="w-full sm:w-[340px] md:w-[370px] lg:w-[390px] shrink-0 bg-[#18191c] sm:border-r border-[#2a2c32] flex flex-col h-full">
 
-      <!-- Шапка: иконка профиля слева и имя рядом -->
       <div class="px-3 pt-2.5 pb-2 bg-[#18191c] space-y-2 shrink-0">
         <div class="flex items-center gap-2.5">
           <button
@@ -135,7 +134,6 @@
           </div>
         </div>
 
-        <!-- Вкладки: Все / Люди / Избранное -->
         <div id="filterTabs" class="flex items-center gap-4 border-b border-[#27292e] text-xs font-medium overflow-x-auto no-scrollbar">
           <button data-filter="all" type="button" class="filter-tab pb-2 text-[#7c6ef6] border-b-2 border-[#7c6ef6] whitespace-nowrap cursor-pointer">
             Все
@@ -149,7 +147,6 @@
         </div>
       </div>
 
-      <!-- СПИСОК ЧАТОВ / ПОИСК ЛЮДЕЙ -->
       <div id="chatsView" class="flex-1 overflow-y-auto px-2 py-1.5 space-y-1">
         <div id="searchResultsSection" class="hidden mb-2">
           <div class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#7c6ef6]">
@@ -160,7 +157,6 @@
         <div id="dialogsList" class="space-y-1"></div>
       </div>
 
-      <!-- ОКНО ПРОФИЛЯ -->
       <div id="profileView" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
         <div class="flex items-center justify-between">
           <button
@@ -225,7 +221,7 @@
 
     </aside>
 
-    <!-- ПРАВАЯ КОЛОНКА (ОКНО ЧАТА ВСЕГДА СПРАВА НА ЭКРАНЕ >= 640px) -->
+    <!-- ПРАВАЯ КОЛОНКА (ОКНО ЧАТА) -->
     <main id="chatPane" class="hidden sm:flex flex-1 flex-col h-full tg-chat-bg min-w-0">
 
       <div id="emptyChatState" class="flex-1 flex flex-col items-center justify-center text-center p-6">
@@ -236,7 +232,7 @@
 
       <div id="activeChatView" class="hidden flex-1 flex flex-col h-full min-h-0">
 
-        <!-- Шапка активного чата -->
+        <!-- Шапка диалога -->
         <header class="px-3.5 py-2 bg-[#18191c] border-b border-[#27292e] flex items-center gap-3 shrink-0">
           <button
             id="backToListBtn"
@@ -260,12 +256,54 @@
         <!-- Лента сообщений -->
         <div id="chatBox" class="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-2 flex flex-col"></div>
 
-        <!-- Индикатор загрузки медиа -->
+        <!-- Индикатор загрузки -->
         <div id="uploadIndicator" class="hidden px-4 py-1.5 bg-[#18191c] border-t border-[#27292e] text-xs text-[#7c6ef6]">
-          Загрузка файла...
+          Загрузка...
         </div>
 
-        <!-- Строка отправки сообщения строго внизу -->
+        <!-- ПАНЕЛЬ ЗАПИСИ ГС + КНОПКИ ЗВУКОВ (KILLER FEATURE) -->
+        <div id="voicePanel" class="hidden px-3 py-2.5 bg-[#1a1c22] border-t border-[#2d3038] space-y-2.5 shrink-0">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+              <span class="text-xs font-semibold text-rose-400">Запись ГС</span>
+              <span id="voiceTimer" class="text-xs font-mono text-white">00:00</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <input id="customSoundInput" type="file" accept="audio/*" class="hidden" />
+              <button
+                id="addCustomSoundBtn"
+                type="button"
+                class="bg-[#262932] hover:bg-[#323642] text-[#a29bfe] text-xs px-2.5 py-1 rounded-lg font-medium transition cursor-pointer"
+              >
+                + Свой звук
+              </button>
+              <button
+                id="cancelVoiceBtn"
+                type="button"
+                class="bg-[#262932] hover:bg-rose-950/70 text-rose-400 text-xs px-2.5 py-1 rounded-lg font-medium transition cursor-pointer"
+              >
+                Отмена
+              </button>
+              <button
+                id="sendVoiceBtn"
+                type="button"
+                class="bg-[#6c5ce7] hover:bg-[#7b6df0] text-white text-xs px-3 py-1 rounded-lg font-semibold transition cursor-pointer"
+              >
+                Отправить ГС
+              </button>
+            </div>
+          </div>
+
+          <!-- Кнопки звуков для воспроизведения во время записи -->
+          <div>
+            <div class="text-[11px] text-[#8e9299] mb-1.5">Нажми на звук во время записи — он запишется в ГС:</div>
+            <div id="soundButtonsGrid" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+          </div>
+        </div>
+
+        <!-- НИЖНЯЯ СТРОКА ВВОДА -->
         <form id="messageForm" class="px-3 py-2.5 bg-[#18191c] border-t border-[#27292e] flex items-center gap-2 shrink-0">
           <input
             id="mediaFileInput"
@@ -289,6 +327,15 @@
             autocomplete="off"
             class="flex-1 bg-[#24262b] text-sm text-white placeholder-[#8e9299] px-4 py-2 rounded-2xl outline-none focus:ring-1 focus:ring-[#6c5ce7]"
           />
+
+          <button
+            id="recordVoiceBtn"
+            type="button"
+            title="Записать голосовое со звуками"
+            class="w-9 h-9 rounded-full bg-[#24262b] hover:bg-[#2f3239] text-[#a29bfe] flex items-center justify-center text-base transition cursor-pointer shrink-0"
+          >
+            🎤
+          </button>
 
           <button
             type="submit"
@@ -360,6 +407,16 @@
     const attachMediaBtn = document.getElementById('attachMediaBtn');
     const messageInput = document.getElementById('messageInput');
 
+    // ГС и звуки
+    const recordVoiceBtn = document.getElementById('recordVoiceBtn');
+    const voicePanel = document.getElementById('voicePanel');
+    const voiceTimer = document.getElementById('voiceTimer');
+    const cancelVoiceBtn = document.getElementById('cancelVoiceBtn');
+    const sendVoiceBtn = document.getElementById('sendVoiceBtn');
+    const addCustomSoundBtn = document.getElementById('addCustomSoundBtn');
+    const customSoundInput = document.getElementById('customSoundInput');
+    const soundButtonsGrid = document.getElementById('soundButtonsGrid');
+
     let isSignupMode = false;
     let activeFilter = 'all';
     let currentUser = null;
@@ -369,6 +426,24 @@
     let selectedPeer = null;
     let unreadByPeer = new Map();
     let realtimeChannel = null;
+
+    // Состояние записи ГС
+    let isRecording = false;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let micStream = null;
+    let audioCtx = null;
+    let mixerDest = null;
+    let recordStartTime = 0;
+    let timerInterval = null;
+    let customSounds = []; // { id, name, arrayBuffer, decodedBuffer }
+
+    const BUILTIN_SOUNDS = [
+      { id: 'badumtss', label: '🥁 Ба-дум-тсс' },
+      { id: 'boom', label: '💥 Бас' },
+      { id: 'laser', label: '🔫 Лазер' },
+      { id: 'alert', label: '🚨 Сигнал' }
+    ];
 
     function isMobileViewport() {
       return window.innerWidth < 640;
@@ -393,16 +468,25 @@
       return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    // Формат медиа в content: [img:URL], [vid:URL], [aud:URL]
     function parseContent(rawContent) {
       const text = String(rawContent || '');
       const imgMatch = text.match(/^\[img:(https?:\/\/[^\s\]]+)\](?:\n([\s\S]*))?$/);
-      if (imgMatch) {
-        return { kind: 'image', url: imgMatch[1], caption: imgMatch[2] || '' };
-      }
+      if (imgMatch) return { kind: 'image', url: imgMatch[1], caption: imgMatch[2] || '' };
+
       const vidMatch = text.match(/^\[vid:(https?:\/\/[^\s\]]+)\](?:\n([\s\S]*))?$/);
-      if (vidMatch) {
-        return { kind: 'video', url: vidMatch[1], caption: vidMatch[2] || '' };
-      }
+      if (vidMatch) return { kind: 'video', url: vidMatch[1], caption: vidMatch[2] || '' };
+
+      const audMatch = text.match(/^\[aud:(https?:\/\/[^\s\]]+)\](?:\n([\s\S]*))?$/);
+      if (audMatch) return { kind: 'audio', url: audMatch[1], caption: audMatch[2] || '' };
+
       return { kind: 'text', text };
     }
 
@@ -410,9 +494,335 @@
       const parsed = parseContent(rawContent);
       if (parsed.kind === 'image') return parsed.caption ? `📷 ${parsed.caption}` : '📷 Фото';
       if (parsed.kind === 'video') return parsed.caption ? `🎬 ${parsed.caption}` : '🎬 Видео';
+      if (parsed.kind === 'audio') return '🎤 Голосовое сообщение';
       return parsed.text;
     }
 
+    // --- IndexedDB для хранения пользовательских звуков ---
+    function openSoundsDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('messng_sounds_db', 1);
+        req.onupgradeneeded = () => {
+          const dbStore = req.result;
+          if (!dbStore.objectStoreNames.contains('sounds')) {
+            dbStore.createObjectStore('sounds', { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadCustomSoundsFromIDB() {
+      try {
+        const idb = await openSoundsDB();
+        const tx = idb.transaction('sounds', 'readonly');
+        const store = tx.objectStore('sounds');
+        const items = await new Promise((resolve, reject) => {
+          const r = store.getAll();
+          r.onsuccess = () => resolve(r.result || []);
+          r.onerror = () => reject(r.error);
+        });
+        customSounds = items.map(it => ({ ...it, decodedBuffer: null }));
+        renderSoundButtons();
+      } catch (e) {
+        console.warn('IndexedDB недоступна:', e);
+      }
+    }
+
+    async function saveCustomSoundToIDB(item) {
+      try {
+        const idb = await openSoundsDB();
+        const tx = idb.transaction('sounds', 'readwrite');
+        tx.objectStore('sounds').put({
+          id: item.id,
+          name: item.name,
+          arrayBuffer: item.arrayBuffer
+        });
+      } catch (e) {
+        console.warn('Не удалось сохранить звук:', e);
+      }
+    }
+
+    // --- Синтез встроенных звуков и воспроизведение в микшер ---
+    function playBuiltinSound(ctx, dest, id) {
+      const now = ctx.currentTime;
+
+      const routeToOutputs = (node) => {
+        node.connect(ctx.destination);
+        if (dest) node.connect(dest);
+      };
+
+      if (id === 'boom') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.45);
+        gain.gain.setValueAtTime(0.9, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        osc.connect(gain);
+        routeToOutputs(gain);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      } else if (id === 'laser') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.22);
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        routeToOutputs(gain);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (id === 'alert') {
+        [0, 0.16].forEach(offset => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(780, now + offset);
+          gain.gain.setValueAtTime(0.35, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.12);
+          osc.connect(gain);
+          routeToOutputs(gain);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.13);
+        });
+      } else {
+        // 'badumtss' — короткий удар + тарелка
+        const kickOsc = ctx.createOscillator();
+        const kickGain = ctx.createGain();
+        kickOsc.type = 'sine';
+        kickOsc.frequency.setValueAtTime(150, now);
+        kickOsc.frequency.exponentialRampToValueAtTime(45, now + 0.12);
+        kickGain.gain.setValueAtTime(0.7, now);
+        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        kickOsc.connect(kickGain);
+        routeToOutputs(kickGain);
+        kickOsc.start(now);
+        kickOsc.stop(now + 0.15);
+
+        const bufferSize = Math.floor(ctx.sampleRate * 0.22);
+        const noiseBuf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuf;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(4500, now + 0.15);
+
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.35, now + 0.15);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.37);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        routeToOutputs(nGain);
+        noise.start(now + 0.15);
+        noise.stop(now + 0.38);
+      }
+    }
+
+    async function triggerSoundEffect(soundSpec) {
+      const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') await ctx.resume();
+
+      const dest = isRecording ? mixerDest : null;
+
+      if (soundSpec.builtinId) {
+        playBuiltinSound(ctx, dest, soundSpec.builtinId);
+        return;
+      }
+
+      if (soundSpec.customSound) {
+        let buf = soundSpec.customSound.decodedBuffer;
+        if (!buf) {
+          const copyBuf = soundSpec.customSound.arrayBuffer.slice(0);
+          buf = await ctx.decodeAudioData(copyBuf);
+          soundSpec.customSound.decodedBuffer = buf;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        if (dest) src.connect(dest);
+        src.start();
+      }
+    }
+
+    function renderSoundButtons() {
+      soundButtonsGrid.innerHTML = '';
+
+      const makeBtn = (label, onClick) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-[#262932] hover:bg-[#343846] active:scale-95 text-xs font-medium text-white whitespace-nowrap transition cursor-pointer border border-[#353945] shrink-0';
+        btn.textContent = label;
+        btn.addEventListener('click', onClick);
+        return btn;
+      };
+
+      BUILTIN_SOUNDS.forEach(s => {
+        soundButtonsGrid.appendChild(
+          makeBtn(s.label, () => triggerSoundEffect({ builtinId: s.id }))
+        );
+      });
+
+      customSounds.forEach(cs => {
+        soundButtonsGrid.appendChild(
+          makeBtn(`🎵 ${cs.name}`, () => triggerSoundEffect({ customSound: cs }))
+        );
+      });
+    }
+
+    addCustomSoundBtn.addEventListener('click', () => customSoundInput.click());
+
+    customSoundInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      customSoundInput.value = '';
+      if (!file) return;
+
+      const arrayBuffer = await file.arrayBuffer();
+      const cleanName = file.name.replace(/\.[^/.]+$/, '').slice(0, 18) || 'Звук';
+      const item = {
+        id: 'snd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: cleanName,
+        arrayBuffer,
+        decodedBuffer: null
+      };
+      customSounds.push(item);
+      await saveCustomSoundToIDB(item);
+      renderSoundButtons();
+    });
+
+    function stopRecordingCleanup() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      isRecording = false;
+      voicePanel.classList.add('hidden');
+      messageForm.classList.remove('hidden');
+
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+        mixerDest = null;
+      }
+      mediaRecorder = null;
+      recordedChunks = [];
+    }
+
+    async function startVoiceRecording() {
+      if (!currentUser || !selectedPeer || isRecording) return;
+
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+        const micSource = audioCtx.createMediaStreamSource(micStream);
+        mixerDest = audioCtx.createMediaStreamDestination();
+        micSource.connect(mixerDest);
+
+        const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+
+        recordedChunks = [];
+        mediaRecorder = mimeType
+          ? new MediaRecorder(mixerDest.stream, { mimeType })
+          : new MediaRecorder(mixerDest.stream);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+
+        isRecording = true;
+        recordStartTime = Date.now();
+        voiceTimer.textContent = '00:00';
+        messageForm.classList.add('hidden');
+        voicePanel.classList.remove('hidden');
+        renderSoundButtons();
+
+        timerInterval = setInterval(() => {
+          const sec = (Date.now() - recordStartTime) / 1000;
+          voiceTimer.textContent = formatDuration(sec);
+        }, 250);
+
+        mediaRecorder.start(200);
+      } catch (err) {
+        console.error(err);
+        alert('Не удалось включить микрофон: ' + (err.message || err));
+        stopRecordingCleanup();
+      }
+    }
+
+    recordVoiceBtn.addEventListener('click', startVoiceRecording);
+
+    cancelVoiceBtn.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.onstop = () => stopRecordingCleanup();
+        mediaRecorder.stop();
+      } else {
+        stopRecordingCleanup();
+      }
+    });
+
+    sendVoiceBtn.addEventListener('click', () => {
+      if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+        stopRecordingCleanup();
+        return;
+      }
+
+      const recorderRef = mediaRecorder;
+      const peerRef = selectedPeer;
+      const userRef = currentUser;
+
+      recorderRef.onstop = async () => {
+        const mime = recorderRef.mimeType || 'audio/webm';
+        const blob = new Blob(recordedChunks, { type: mime });
+        stopRecordingCleanup();
+
+        if (!blob.size || !userRef || !peerRef) return;
+
+        uploadIndicator.classList.remove('hidden');
+        uploadIndicator.textContent = 'Отправка голосового...';
+
+        try {
+          const ext = mime.includes('ogg') ? 'ogg' : (mime.includes('mp4') ? 'mp4' : 'webm');
+          const filePath = `${userRef.id}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+          const { error: upErr } = await db.storage
+            .from('media')
+            .upload(filePath, blob, { contentType: mime, cacheControl: '3600', upsert: false });
+
+          if (upErr) throw upErr;
+
+          const { data: pubData } = db.storage.from('media').getPublicUrl(filePath);
+          const publicUrl = pubData?.publicUrl;
+          if (!publicUrl) throw new Error('Не удалось получить ссылку на аудио');
+
+          await sendMessageContent(`[aud:${publicUrl}]`, peerRef);
+        } catch (err) {
+          console.error(err);
+          alert('Ошибка отправки ГС: ' + (err.message || err));
+        } finally {
+          uploadIndicator.classList.add('hidden');
+        }
+      };
+
+      recorderRef.stop();
+    });
+
+    // --- Авторизация, профили и чат ---
     function setAuthMode(signup) {
       isSignupMode = signup;
       authError.classList.add('hidden');
@@ -719,7 +1129,7 @@
       const parsed = parseContent(msg.content);
 
       const wrap = document.createElement('div');
-      wrap.className = `flex flex-col max-w-[78%] ${isMe ? 'self-end items-end' : 'self-start items-start'}`;
+      wrap.className = `flex flex-col max-w-[82%] ${isMe ? 'self-end items-end' : 'self-start items-start'}`;
 
       let bodyHtml = '';
       if (parsed.kind === 'image') {
@@ -731,6 +1141,20 @@
         bodyHtml = `
           <video src="${escapeAttr(parsed.url)}" controls playsinline class="max-h-72 rounded-xl bg-black"></video>
           ${parsed.caption ? `<div class="mt-1.5">${escapeHTML(parsed.caption)}</div>` : ''}
+        `;
+      } else if (parsed.kind === 'audio') {
+        const btnBg = isMe ? 'bg-white/20 hover:bg-white/30 text-white' : 'bg-[#6c5ce7] hover:bg-[#7b6df0] text-white';
+        bodyHtml = `
+          <div class="flex items-center gap-2.5 min-w-[180px] py-0.5">
+            <button type="button" data-role="play-btn" class="w-8 h-8 rounded-full ${btnBg} flex items-center justify-center text-xs font-bold shrink-0 cursor-pointer transition">
+              ▶
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-medium">🎤 Голосовое</div>
+              <div data-role="dur" class="text-[11px] ${isMe ? 'text-purple-100/80' : 'text-[#8e9299]'} font-mono">00:00</div>
+            </div>
+            <audio src="${escapeAttr(parsed.url)}" preload="metadata" class="hidden"></audio>
+          </div>
         `;
       } else {
         bodyHtml = `<span>${escapeHTML(parsed.text)}</span>`;
@@ -749,11 +1173,55 @@
         </div>
       `;
 
+      if (parsed.kind === 'audio') {
+        const audioEl = wrap.querySelector('audio');
+        const playBtn = wrap.querySelector('[data-role="play-btn"]');
+        const durEl = wrap.querySelector('[data-role="dur"]');
+
+        audioEl.addEventListener('loadedmetadata', () => {
+          if (isFinite(audioEl.duration)) {
+            durEl.textContent = formatDuration(audioEl.duration);
+          }
+        });
+
+        audioEl.addEventListener('timeupdate', () => {
+          durEl.textContent = formatDuration(audioEl.currentTime);
+        });
+
+        audioEl.addEventListener('ended', () => {
+          playBtn.textContent = '▶';
+          if (isFinite(audioEl.duration)) {
+            durEl.textContent = formatDuration(audioEl.duration);
+          }
+        });
+
+        playBtn.addEventListener('click', () => {
+          document.querySelectorAll('#chatBox audio').forEach(a => {
+            if (a !== audioEl && !a.paused) {
+              a.pause();
+              const otherBtn = a.parentElement?.querySelector('[data-role="play-btn"]');
+              if (otherBtn) otherBtn.textContent = '▶';
+            }
+          });
+
+          if (audioEl.paused) {
+            audioEl.play();
+            playBtn.textContent = '❚❚';
+          } else {
+            audioEl.pause();
+            playBtn.textContent = '▶';
+          }
+        });
+      }
+
       chatBox.appendChild(wrap);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
     function openChatWith(peer) {
+      if (isRecording) {
+        cancelVoiceBtn.click();
+      }
       selectedPeer = peer;
       unreadByPeer.delete(peer.id);
       closeProfileView();
@@ -762,7 +1230,6 @@
       emptyChatState.classList.add('hidden');
       activeChatView.classList.remove('hidden');
 
-      // На экранах >= 640px список и чат всегда видны рядом; на узком мобильном — переключаем экран
       if (isMobileViewport()) {
         sidebar.classList.add('hidden');
         sidebar.classList.remove('flex');
@@ -810,7 +1277,7 @@
     function subscribeRealtime() {
       if (realtimeChannel) db.removeChannel(realtimeChannel);
 
-      realtimeChannel = db.channel('public:messages:tgv4')
+      realtimeChannel = db.channel('public:messages:tgv5')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
           const msg = payload.new;
           const involvesMe = msg.user_id === currentUser.id || msg.receiver_id === currentUser.id;
@@ -842,11 +1309,13 @@
       currentUser = user;
       authScreen.classList.add('hidden');
       appShell.classList.remove('hidden');
+      await loadCustomSoundsFromIDB();
       await loadProfilesAndMessages();
       subscribeRealtime();
     }
 
     function showAuth() {
+      stopRecordingCleanup();
       currentUser = null;
       myProfile = null;
       allProfiles = [];
@@ -903,8 +1372,8 @@
       showAuth();
     });
 
-    async function sendMessageContent(contentStr) {
-      if (!currentUser || !selectedPeer || !contentStr) return;
+    async function sendMessageContent(contentStr, targetPeer = selectedPeer) {
+      if (!currentUser || !targetPeer || !contentStr) return;
       const senderName = myProfile?.username || currentUser.user_metadata?.nickname?.trim() || currentUser.email.split('@')[0];
 
       const { error } = await db
@@ -913,7 +1382,7 @@
           username: senderName,
           content: contentStr,
           user_id: currentUser.id,
-          receiver_id: selectedPeer.id
+          receiver_id: targetPeer.id
         }]);
 
       if (error) {

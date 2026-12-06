@@ -1,126 +1,333 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>messng — Авторизация и чат</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>messng</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      background-color: #0e1621;
+      color: #f5f5f5;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Тёмный паттерн фона чата в стиле Telegram Desktop */
+    .tg-chat-bg {
+      background-color: #0f1419;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0),
+        radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+
+    /* Скрытие скроллбара для горизонтальных вкладок */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
 </head>
-<body class="bg-slate-900 text-white h-screen flex flex-col items-center justify-center p-4">
+<body class="flex flex-col">
 
   <!-- ЭКРАН АВТОРИЗАЦИИ -->
-  <div id="authScreen" class="w-full max-w-md bg-slate-800 rounded-2xl shadow-xl p-6 border border-slate-700 space-y-5">
-    <div>
-      <h1 class="font-bold text-2xl">messng</h1>
-      <p id="authSubtitle" class="text-sm text-slate-400 mt-1">Войди в аккаунт, чтобы открыть чат</p>
-    </div>
-
-    <!-- Переключатель Вход / Регистрация -->
-    <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-700">
-      <button id="tabLogin" type="button" class="py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white transition cursor-pointer">
-        Вход
-      </button>
-      <button id="tabSignup" type="button" class="py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition cursor-pointer">
-        Регистрация
-      </button>
-    </div>
-
-    <form id="authForm" class="space-y-4">
-      <div id="nicknameField" class="hidden">
-        <label class="block text-xs text-slate-400 mb-1">Имя в чате</label>
-        <input
-          id="nicknameInput"
-          type="text"
-          placeholder="Например, Alex"
-          class="w-full bg-slate-700 px-4 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
-        />
-      </div>
-
+  <div id="authScreen" class="h-full w-full flex items-center justify-center p-4 tg-chat-bg">
+    <div class="w-full max-w-sm bg-[#18191c] rounded-2xl shadow-2xl p-6 border border-[#2a2d32] space-y-5">
       <div>
-        <label class="block text-xs text-slate-400 mb-1">Email</label>
-        <input
-          id="emailInput"
-          type="email"
-          required
-          placeholder="you@example.com"
-          class="w-full bg-slate-700 px-4 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
-        />
+        <h1 class="font-bold text-2xl tracking-tight">messng</h1>
+        <p id="authSubtitle" class="text-sm text-[#8e9299] mt-1">Войди в аккаунт, чтобы открыть чаты</p>
       </div>
 
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">Пароль (минимум 6 символов)</label>
-        <input
-          id="passwordInput"
-          type="password"
-          required
-          minlength="6"
-          placeholder="••••••••"
-          class="w-full bg-slate-700 px-4 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
-        />
+      <div class="grid grid-cols-2 bg-[#111214] p-1 rounded-xl border border-[#2a2d32]">
+        <button id="tabLogin" type="button" class="py-2 rounded-lg text-sm font-medium bg-[#6c5ce7] text-white transition cursor-pointer">
+          Вход
+        </button>
+        <button id="tabSignup" type="button" class="py-2 rounded-lg text-sm font-medium text-[#8e9299] hover:text-white transition cursor-pointer">
+          Регистрация
+        </button>
       </div>
 
-      <p id="authError" class="text-xs text-rose-400 hidden"></p>
-      <p id="authInfo" class="text-xs text-emerald-400 hidden"></p>
+      <form id="authForm" class="space-y-4">
+        <div id="nicknameField" class="hidden">
+          <label class="block text-xs text-[#8e9299] mb-1">Имя</label>
+          <input
+            id="nicknameInput"
+            type="text"
+            placeholder="Например, Alex"
+            class="w-full bg-[#24262b] px-4 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-[#6c5ce7] text-sm"
+          />
+        </div>
 
-      <button
-        id="authSubmitBtn"
-        type="submit"
-        class="w-full bg-indigo-600 hover:bg-indigo-500 py-2.5 rounded-xl font-medium text-sm transition cursor-pointer"
-      >
-        Войти
-      </button>
-    </form>
+        <div>
+          <label class="block text-xs text-[#8e9299] mb-1">Email</label>
+          <input
+            id="emailInput"
+            type="email"
+            required
+            placeholder="you@example.com"
+            class="w-full bg-[#24262b] px-4 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-[#6c5ce7] text-sm"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs text-[#8e9299] mb-1">Пароль (от 6 символов)</label>
+          <input
+            id="passwordInput"
+            type="password"
+            required
+            minlength="6"
+            placeholder="••••••••"
+            class="w-full bg-[#24262b] px-4 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-[#6c5ce7] text-sm"
+          />
+        </div>
+
+        <p id="authError" class="text-xs text-rose-400 hidden"></p>
+        <p id="authInfo" class="text-xs text-emerald-400 hidden"></p>
+
+        <button
+          id="authSubmitBtn"
+          type="submit"
+          class="w-full bg-[#6c5ce7] hover:bg-[#7b6df0] py-2.5 rounded-xl font-medium text-sm transition cursor-pointer"
+        >
+          Войти
+        </button>
+      </form>
+    </div>
   </div>
 
-  <!-- ЭКРАН ЧАТА -->
-  <div id="chatScreen" class="hidden w-full max-w-md bg-slate-800 rounded-2xl shadow-xl flex flex-col h-[85vh] overflow-hidden border border-slate-700">
-    
-    <!-- Шапка чата -->
-    <div class="p-4 bg-slate-800 border-b border-slate-700 flex justify-between items-center gap-2">
-      <div class="min-w-0">
-        <h1 class="font-bold text-lg leading-tight">messng</h1>
-        <p id="currentUserLabel" class="text-xs text-emerald-400 truncate">● Online</p>
+  <!-- ОСНОВНОЙ ИНТЕРФЕЙС В СТИЛЕ TELEGRAM -->
+  <div id="appShell" class="hidden h-full w-full flex overflow-hidden">
+
+    <!-- ЛЕВАЯ КОЛОНКА (САЙДБАР НА ПК / ПОЛНОЭКРАННЫЙ СПИСОК НА ТЕЛЕФОНЕ) -->
+    <aside id="sidebar" class="w-full md:w-[370px] lg:w-[400px] shrink-0 bg-[#18191c] md:border-r border-[#27292e] flex flex-col h-full relative">
+
+      <!-- Верхняя шапка (как на мобильном скриншоте + компактно на ПК) -->
+      <div class="px-3.5 pt-3 pb-2 bg-[#18191c] space-y-2.5 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <!-- Левая кнопка профиля/меню -->
+          <button
+            id="headerProfileBtn"
+            type="button"
+            title="Мой профиль"
+            class="w-9 h-9 rounded-full bg-[#26282e] hover:bg-[#32353d] flex items-center justify-center text-sm font-bold text-white transition cursor-pointer shrink-0"
+          >
+            <span id="headerAvatarLetter">U</span>
+          </button>
+
+          <!-- Центр: статус / название -->
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-[#6c5ce7] shrink-0"></span>
+            <span id="headerStatusText" class="text-sm font-semibold truncate">messng</span>
+          </div>
+
+          <!-- Правая кнопка быстрого поиска людей -->
+          <button
+            id="quickSearchFocusBtn"
+            type="button"
+            title="Найти человека"
+            class="w-9 h-9 rounded-full bg-[#6c5ce7] hover:bg-[#7b6df0] flex items-center justify-center text-white text-sm transition cursor-pointer shrink-0"
+          >
+            ✎
+          </button>
+        </div>
+
+        <!-- Поиск -->
+        <div class="relative">
+          <span class="absolute left-3.5 top-2 text-[#8e9299] text-sm pointer-events-none">🔍</span>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Поиск людей и чатов"
+            class="w-full bg-[#24262b] text-sm text-white placeholder-[#8e9299] pl-10 pr-8 py-2 rounded-full outline-none focus:ring-1 focus:ring-[#6c5ce7]"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            class="hidden absolute right-3 top-2 text-[#8e9299] hover:text-white text-xs cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Вкладки-фильтры как в Telegram (Все / Люди / Избранное) -->
+        <div id="filterTabs" class="flex items-center gap-4 border-b border-[#27292e] text-sm font-medium overflow-x-auto no-scrollbar">
+          <button data-filter="all" type="button" class="filter-tab pb-2.5 text-[#7c6ef6] border-b-2 border-[#7c6ef6] whitespace-nowrap cursor-pointer">
+            Все
+          </button>
+          <button data-filter="people" type="button" class="filter-tab pb-2.5 text-[#8e9299] hover:text-white border-b-2 border-transparent whitespace-nowrap cursor-pointer">
+            Люди
+          </button>
+          <button data-filter="saved" type="button" class="filter-tab pb-2.5 text-[#8e9299] hover:text-white border-b-2 border-transparent whitespace-nowrap cursor-pointer">
+            Избранное
+          </button>
+        </div>
       </div>
-      <button
-        id="logoutBtn"
-        type="button"
-        class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0"
-      >
-        Выйти
-      </button>
-    </div>
 
-    <!-- Окно сообщений -->
-    <div id="chatBox" class="flex-1 p-4 overflow-y-auto space-y-3 flex flex-col"></div>
+      <!-- ВКЛАДКА 1: ЧАТЫ / ЛЮДИ / ПОИСК -->
+      <div id="chatsTabContent" class="flex-1 overflow-y-auto pb-20 md:pb-14">
+        <div id="searchResultsSection" class="hidden">
+          <div class="px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7c6ef6] bg-[#1e2025]">
+            Результаты поиска
+          </div>
+          <div id="searchResultsList"></div>
+        </div>
+        <div id="dialogsList"></div>
+      </div>
 
-    <!-- Панель ввода -->
-    <form id="messageForm" class="p-3 bg-slate-800 border-t border-slate-700 flex gap-2">
-      <input
-        id="messageInput"
-        type="text"
-        placeholder="Написать сообщение..."
-        autocomplete="off"
-        class="flex-1 bg-slate-700 px-4 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
-      />
-      <button
-        type="submit"
-        class="bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 rounded-xl font-medium text-sm transition cursor-pointer"
-      >
-        Отправить
-      </button>
-    </form>
+      <!-- ВКЛАДКА 2: ПРОФИЛЬ -->
+      <div id="profileTabContent" class="hidden flex-1 overflow-y-auto p-5 space-y-5 pb-20 md:pb-14">
+        <div class="flex flex-col items-center text-center pt-2">
+          <div id="profileAvatarBig" class="w-20 h-20 rounded-full bg-[#6c5ce7] flex items-center justify-center text-2xl font-bold mb-2.5">
+            U
+          </div>
+          <div id="profileDisplayNameTitle" class="font-bold text-lg">Имя</div>
+          <div id="profileDisplayEmail" class="text-xs text-[#8e9299] mt-0.5"></div>
+        </div>
+
+        <form id="profileForm" class="space-y-4">
+          <div>
+            <label class="block text-xs text-[#8e9299] mb-1.5">Имя</label>
+            <input
+              id="profileNameInput"
+              type="text"
+              required
+              class="w-full bg-[#24262b] px-3.5 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[#6c5ce7]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs text-[#8e9299] mb-1.5">О себе</label>
+            <textarea
+              id="profileBioInput"
+              rows="3"
+              placeholder="Напиши пару слов о себе..."
+              class="w-full bg-[#24262b] px-3.5 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[#6c5ce7] resize-none"
+            ></textarea>
+          </div>
+
+          <p id="profileStatus" class="text-xs text-emerald-400 hidden"></p>
+
+          <button
+            type="submit"
+            class="w-full bg-[#6c5ce7] hover:bg-[#7b6df0] py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"
+          >
+            Сохранить профиль
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-[#27292e]">
+          <button
+            id="logoutBtn"
+            type="button"
+            class="w-full bg-[#24262b] hover:bg-rose-950/60 text-rose-400 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"
+          >
+            Выйти из аккаунта
+          </button>
+        </div>
+      </div>
+
+      <!-- НИЖНЯЯ НАВИГАЦИЯ (стиль плавающей капсулы на мобильном + панель внизу сайдбара) -->
+      <div class="absolute bottom-3 left-3 right-3 md:static md:bottom-0 md:left-0 md:right-0 bg-[#222429]/95 backdrop-blur border border-[#32353d] md:border-0 md:border-t md:border-[#27292e] rounded-full md:rounded-none shadow-xl md:shadow-none grid grid-cols-2 p-1 md:p-0 shrink-0">
+        <button
+          id="navChatsBtn"
+          type="button"
+          class="py-2 md:py-3 rounded-full md:rounded-none flex items-center justify-center gap-2 text-xs font-semibold bg-[#2e3138] md:bg-[#1e2025] text-white cursor-pointer transition"
+        >
+          <span>💬</span>
+          <span>Чаты</span>
+        </button>
+        <button
+          id="navProfileBtn"
+          type="button"
+          class="py-2 md:py-3 rounded-full md:rounded-none flex items-center justify-center gap-2 text-xs font-medium text-[#8e9299] hover:text-white cursor-pointer transition"
+        >
+          <span>👤</span>
+          <span>Профиль</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ПРАВАЯ КОЛОНКА (ОКНО ЧАТА) -->
+    <main id="chatPane" class="hidden md:flex flex-1 flex-col h-full tg-chat-bg min-w-0">
+
+      <!-- Пустое состояние на ПК, когда чат не выбран -->
+      <div id="emptyChatState" class="flex-1 flex flex-col items-center justify-center text-center p-6">
+        <span class="bg-[#1c1e24]/90 text-[#9da2ab] text-xs px-4 py-1.5 rounded-full border border-[#2b2e36]">
+          Выберите чат или найдите человека через поиск
+        </span>
+      </div>
+
+      <!-- Активный диалог: жёстко flex-col h-full, лента flex-1, форма внизу -->
+      <div id="activeChatView" class="hidden flex-1 flex flex-col h-full min-h-0">
+
+        <!-- Шапка чата с кнопкой НАЗАД (доступна всегда на мобильном и на ПК) -->
+        <header class="px-3 py-2 bg-[#18191c] border-b border-[#27292e] flex items-center gap-2.5 shrink-0">
+          <button
+            id="backToListBtn"
+            type="button"
+            title="Назад к чатам"
+            class="flex items-center gap-1 bg-[#24262b] hover:bg-[#2f3239] text-white px-2.5 py-1.5 rounded-xl text-sm font-medium transition cursor-pointer shrink-0"
+          >
+            <span>←</span>
+            <span class="hidden sm:inline text-xs">Назад</span>
+          </button>
+
+          <div id="peerAvatar" class="w-10 h-10 rounded-full bg-[#6c5ce7] flex items-center justify-center font-bold text-sm shrink-0">
+            ?
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <div id="peerName" class="font-semibold text-sm leading-tight truncate">Собеседник</div>
+            <div id="peerSub" class="text-xs text-[#8e9299] truncate mt-0.5"></div>
+          </div>
+        </header>
+
+        <!-- Лента сообщений -->
+        <div id="chatBox" class="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-2 flex flex-col"></div>
+
+        <!-- Строка отправки сообщения строго внизу -->
+        <form id="messageForm" class="px-3 py-2.5 bg-[#18191c] border-t border-[#27292e] flex items-center gap-2 shrink-0">
+          <input
+            id="messageInput"
+            type="text"
+            placeholder="Сообщение..."
+            autocomplete="off"
+            class="flex-1 bg-[#24262b] text-sm text-white placeholder-[#8e9299] px-4 py-2.5 rounded-2xl outline-none focus:ring-1 focus:ring-[#6c5ce7]"
+          />
+          <button
+            type="submit"
+            aria-label="Отправить"
+            class="w-10 h-10 rounded-full bg-[#6c5ce7] hover:bg-[#7b6df0] text-white flex items-center justify-center text-sm font-medium transition cursor-pointer shrink-0"
+          >
+            ➤
+          </button>
+        </form>
+
+      </div>
+    </main>
 
   </div>
 
   <script>
     const SUPABASE_URL = 'https://oksuyahrnjnttdnjeigq.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_X1-ZuNRLiZ13QMVygpflIw_iK1e5zsl';
-
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    // Экраны
     const authScreen = document.getElementById('authScreen');
-    const chatScreen = document.getElementById('chatScreen');
+    const appShell = document.getElementById('appShell');
+    const sidebar = document.getElementById('sidebar');
+    const chatPane = document.getElementById('chatPane');
+    const emptyChatState = document.getElementById('emptyChatState');
+    const activeChatView = document.getElementById('activeChatView');
+
+    // Авторизация
     const tabLogin = document.getElementById('tabLogin');
     const tabSignup = document.getElementById('tabSignup');
     const nicknameField = document.getElementById('nicknameField');
@@ -133,117 +340,493 @@
     const authError = document.getElementById('authError');
     const authInfo = document.getElementById('authInfo');
 
-    const currentUserLabel = document.getElementById('currentUserLabel');
+    // Сайдбар и фильтры
+    const headerProfileBtn = document.getElementById('headerProfileBtn');
+    const headerAvatarLetter = document.getElementById('headerAvatarLetter');
+    const headerStatusText = document.getElementById('headerStatusText');
+    const quickSearchFocusBtn = document.getElementById('quickSearchFocusBtn');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const chatsTabContent = document.getElementById('chatsTabContent');
+    const profileTabContent = document.getElementById('profileTabContent');
+    const searchResultsSection = document.getElementById('searchResultsSection');
+    const searchResultsList = document.getElementById('searchResultsList');
+    const dialogsList = document.getElementById('dialogsList');
+    const navChatsBtn = document.getElementById('navChatsBtn');
+    const navProfileBtn = document.getElementById('navProfileBtn');
+
+    // Профиль
+    const profileAvatarBig = document.getElementById('profileAvatarBig');
+    const profileDisplayNameTitle = document.getElementById('profileDisplayNameTitle');
+    const profileDisplayEmail = document.getElementById('profileDisplayEmail');
+    const profileForm = document.getElementById('profileForm');
+    const profileNameInput = document.getElementById('profileNameInput');
+    const profileBioInput = document.getElementById('profileBioInput');
+    const profileStatus = document.getElementById('profileStatus');
     const logoutBtn = document.getElementById('logoutBtn');
+
+    // Чат
+    const backToListBtn = document.getElementById('backToListBtn');
+    const peerAvatar = document.getElementById('peerAvatar');
+    const peerName = document.getElementById('peerName');
+    const peerSub = document.getElementById('peerSub');
     const chatBox = document.getElementById('chatBox');
     const messageForm = document.getElementById('messageForm');
     const messageInput = document.getElementById('messageInput');
 
     let isSignupMode = false;
+    let activeFilter = 'all';
     let currentUser = null;
+    let myProfile = null;
+    let allProfiles = [];
+    let allMyMessages = [];
+    let selectedPeer = null;
     let realtimeChannel = null;
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    function getInitial(name) {
+      return (name || '?').trim()[0]?.toUpperCase() || '?';
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '';
+      return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
 
     function setAuthMode(signup) {
       isSignupMode = signup;
       authError.classList.add('hidden');
       authInfo.classList.add('hidden');
-
       if (signup) {
-        tabSignup.className = 'py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white transition cursor-pointer';
-        tabLogin.className = 'py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition cursor-pointer';
+        tabSignup.className = 'py-2 rounded-lg text-sm font-medium bg-[#6c5ce7] text-white transition cursor-pointer';
+        tabLogin.className = 'py-2 rounded-lg text-sm font-medium text-[#8e9299] hover:text-white transition cursor-pointer';
         nicknameField.classList.remove('hidden');
         authSubmitBtn.textContent = 'Зарегистрироваться';
-        authSubtitle.textContent = 'Создай аккаунт, чтобы общаться в чате';
+        authSubtitle.textContent = 'Создай аккаунт в messng';
       } else {
-        tabLogin.className = 'py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white transition cursor-pointer';
-        tabSignup.className = 'py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition cursor-pointer';
+        tabLogin.className = 'py-2 rounded-lg text-sm font-medium bg-[#6c5ce7] text-white transition cursor-pointer';
+        tabSignup.className = 'py-2 rounded-lg text-sm font-medium text-[#8e9299] hover:text-white transition cursor-pointer';
         nicknameField.classList.add('hidden');
         authSubmitBtn.textContent = 'Войти';
-        authSubtitle.textContent = 'Войди в аккаунт, чтобы открыть чат';
+        authSubtitle.textContent = 'Войди в аккаунт, чтобы открыть чаты';
       }
     }
 
     tabLogin.addEventListener('click', () => setAuthMode(false));
     tabSignup.addEventListener('click', () => setAuthMode(true));
 
-    function getDisplayName(user) {
-      return (
-        user?.user_metadata?.nickname?.trim() ||
-        user?.email?.split('@')[0] ||
-        'User'
-      );
+    function switchSidebarTab(tab) {
+      if (tab === 'chats') {
+        chatsTabContent.classList.remove('hidden');
+        profileTabContent.classList.add('hidden');
+        navChatsBtn.className = 'py-2 md:py-3 rounded-full md:rounded-none flex items-center justify-center gap-2 text-xs font-semibold bg-[#2e3138] md:bg-[#1e2025] text-white cursor-pointer transition';
+        navProfileBtn.className = 'py-2 md:py-3 rounded-full md:rounded-none flex items-center justify-center gap-2 text-xs font-medium text-[#8e9299] hover:text-white cursor-pointer transition';
+      } else {
+        chatsTabContent.classList.add('hidden');
+        profileTabContent.classList.remove('hidden');
+        navProfileBtn.className = 'py-2 md:py-3 rounded-full md:rounded-none flex items-center justify-center gap-2 text-xs font-semibold bg-[#2e3138] md:bg-[#1e2025] text-white cursor-pointer transition';
+        navChatsBtn.className = 'py-2 md:py-3 rounded-full md:rounded-none flex items-center justify-center gap-2 text-xs font-medium text-[#8e9299] hover:text-white cursor-pointer transition';
+        renderProfileForm();
+      }
     }
 
-    function escapeHTML(str) {
-      return String(str).replace(/[&<>'"]/g, tag => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-      }[tag]));
+    navChatsBtn.addEventListener('click', () => switchSidebarTab('chats'));
+    navProfileBtn.addEventListener('click', () => switchSidebarTab('profile'));
+    headerProfileBtn.addEventListener('click', () => switchSidebarTab('profile'));
+
+    quickSearchFocusBtn.addEventListener('click', () => {
+      switchSidebarTab('chats');
+      searchInput.focus();
+    });
+
+    filterTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        filterTabs.forEach(b => {
+          const isSel = b.dataset.filter === activeFilter;
+          b.className = isSel
+            ? 'filter-tab pb-2.5 text-[#7c6ef6] border-b-2 border-[#7c6ef6] whitespace-nowrap cursor-pointer'
+            : 'filter-tab pb-2.5 text-[#8e9299] hover:text-white border-b-2 border-transparent whitespace-nowrap cursor-pointer';
+        });
+        switchSidebarTab('chats');
+        renderSidebarLists();
+      });
+    });
+
+    function updateHeaderIdentity() {
+      const name = myProfile?.username || currentUser?.email?.split('@')[0] || 'U';
+      headerAvatarLetter.textContent = getInitial(name);
+      headerStatusText.textContent = name;
     }
 
-    function renderMessage(msg) {
-      const myName = getDisplayName(currentUser);
-      const isMe = currentUser && (msg.user_id === currentUser.id || msg.username === myName);
-      const wrapper = document.createElement('div');
-      wrapper.className = `flex flex-col max-w-[80%] ${isMe ? 'self-end items-end' : 'self-start items-start'}`;
-
-      const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-      wrapper.innerHTML = `
-        <span class="text-[11px] text-slate-400 mb-1 px-1">${escapeHTML(msg.username)} • ${time}</span>
-        <div class="px-4 py-2 rounded-2xl text-sm break-words ${
-          isMe ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-slate-700 text-slate-100 rounded-bl-none'
-        }">
-          ${escapeHTML(msg.content)}
-        </div>
-      `;
-
-      chatBox.appendChild(wrapper);
-      chatBox.scrollTop = chatBox.scrollHeight;
+    function renderProfileForm() {
+      const name = myProfile?.username || currentUser.email.split('@')[0];
+      const bio = myProfile?.bio || '';
+      profileAvatarBig.textContent = getInitial(name);
+      profileDisplayNameTitle.textContent = name;
+      profileDisplayEmail.textContent = currentUser.email;
+      profileNameInput.value = name;
+      profileBioInput.value = bio;
+      profileStatus.classList.add('hidden');
     }
 
-    async function loadMessages() {
+    profileForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newName = profileNameInput.value.trim() || currentUser.email.split('@')[0];
+      const newBio = profileBioInput.value.trim();
+
       const { data, error } = await db
+        .from('profiles')
+        .upsert({
+          id: currentUser.id,
+          username: newName,
+          email: currentUser.email,
+          bio: newBio
+        })
+        .select()
+        .single();
+
+      if (error) {
+        alert('Ошибка сохранения профиля: ' + error.message);
+        return;
+      }
+
+      myProfile = data;
+      allProfiles = allProfiles.map(p => p.id === data.id ? data : p);
+      updateHeaderIdentity();
+      renderProfileForm();
+      renderSidebarLists();
+      profileStatus.textContent = 'Сохранено';
+      profileStatus.classList.remove('hidden');
+    });
+
+    async function loadProfilesAndMessages() {
+      const fallbackName = currentUser.user_metadata?.nickname?.trim() || currentUser.email.split('@')[0];
+
+      const { data: profilesData } = await db
+        .from('profiles')
+        .select('*')
+        .order('username', { ascending: true });
+
+      allProfiles = profilesData || [];
+      myProfile = allProfiles.find(p => p.id === currentUser.id);
+
+      if (!myProfile) {
+        const { data: created } = await db
+          .from('profiles')
+          .upsert({ id: currentUser.id, username: fallbackName, email: currentUser.email, bio: '' })
+          .select()
+          .single();
+        if (created) {
+          myProfile = created;
+          allProfiles.push(created);
+        }
+      }
+
+      updateHeaderIdentity();
+
+      const { data: msgsData } = await db
         .from('messages')
         .select('*')
         .order('created_at', { ascending: true })
-        .limit(50);
+        .limit(300);
 
-      if (error) {
-        console.error('Ошибка загрузки:', error);
-        return;
-      }
-      chatBox.innerHTML = '';
-      data.forEach(renderMessage);
+      allMyMessages = msgsData || [];
+      renderSidebarLists();
     }
 
-    function subscribeRealtime() {
-      if (realtimeChannel) {
-        db.removeChannel(realtimeChannel);
+    function getSavedPeers() {
+      const saved = {
+        id: currentUser.id,
+        username: 'Избранное',
+        email: 'Личные заметки',
+        bio: '',
+        isSaved: true
+      };
+
+      const peerMap = new Map();
+      for (const m of allMyMessages) {
+        const otherId = m.user_id === currentUser.id ? m.receiver_id : m.user_id;
+        if (!otherId || otherId === currentUser.id) continue;
+        const existing = peerMap.get(otherId);
+        if (!existing || new Date(m.created_at) > new Date(existing.lastMsg.created_at)) {
+          const prof = allProfiles.find(p => p.id === otherId) || {
+            id: otherId,
+            username: m.username || 'Пользователь',
+            email: '',
+            bio: ''
+          };
+          peerMap.set(otherId, { profile: prof, lastMsg: m });
+        }
       }
-      realtimeChannel = db.channel('public:messages:auth')
+
+      const savedMsgs = allMyMessages.filter(m => m.user_id === currentUser.id && m.receiver_id === currentUser.id);
+      const lastSavedMsg = savedMsgs[savedMsgs.length - 1] || null;
+
+      return { saved, lastSavedMsg, activeDialogs: Array.from(peerMap.values()) };
+    }
+
+    function renderContactRow(profile, subtitleText, timeText = '', isSaved = false) {
+      const isActive = selectedPeer && selectedPeer.id === profile.id;
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = `w-full px-3.5 py-2.5 flex items-center gap-3 text-left transition cursor-pointer ${
+        isActive ? 'bg-[#2c2f38]' : 'hover:bg-[#202227]'
+      }`;
+
+      const avatarClass = isSaved ? 'bg-emerald-600' : 'bg-[#6c5ce7]';
+      const avatarText = isSaved ? '★' : escapeHTML(getInitial(profile.username));
+
+      row.innerHTML = `
+        <div class="w-12 h-12 rounded-full ${avatarClass} flex items-center justify-center font-bold text-base shrink-0">
+          ${avatarText}
+        </div>
+        <div class="min-w-0 flex-1 border-b border-[#23252a]/70 pb-2.5">
+          <div class="flex justify-between items-baseline gap-2">
+            <span class="font-semibold text-sm text-white truncate">${escapeHTML(profile.username)}</span>
+            <span class="text-xs text-[#8e9299] shrink-0">${escapeHTML(timeText)}</span>
+          </div>
+          <div class="text-xs text-[#8e9299] truncate mt-0.5">
+            ${escapeHTML(subtitleText)}
+          </div>
+        </div>
+      `;
+
+      row.addEventListener('click', () => openChatWith(profile));
+      return row;
+    }
+
+    function renderSidebarLists() {
+      const q = searchInput.value.trim().toLowerCase();
+      clearSearchBtn.classList.toggle('hidden', !q);
+
+      const { saved, lastSavedMsg, activeDialogs } = getSavedPeers();
+      const others = allProfiles.filter(p => p.id !== currentUser.id);
+
+      // Результаты поиска
+      if (q) {
+        searchResultsSection.classList.remove('hidden');
+        searchResultsList.innerHTML = '';
+
+        const matchedPeople = others.filter(p =>
+          (p.username || '').toLowerCase().includes(q) || (p.email || '').toLowerCase().includes(q)
+        );
+
+        if ('избранное'.includes(q) || 'заметки'.includes(q)) {
+          searchResultsList.appendChild(renderContactRow(saved, 'Личные заметки', '', true));
+        }
+
+        if (matchedPeople.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'px-4 py-3 text-xs text-[#8e9299]';
+          empty.textContent = 'Люди не найдены';
+          searchResultsList.appendChild(empty);
+        } else {
+          matchedPeople.forEach(p => {
+            searchResultsList.appendChild(renderContactRow(p, p.bio || p.email || 'Пользователь'));
+          });
+        }
+      } else {
+        searchResultsSection.classList.add('hidden');
+        searchResultsList.innerHTML = '';
+      }
+
+      dialogsList.innerHTML = '';
+
+      if (activeFilter === 'saved') {
+        dialogsList.appendChild(
+          renderContactRow(
+            saved,
+            lastSavedMsg ? lastSavedMsg.content : 'Личные заметки',
+            lastSavedMsg ? formatTime(lastSavedMsg.created_at) : '',
+            true
+          )
+        );
+        return;
+      }
+
+      if (activeFilter === 'people') {
+        const list = q
+          ? others.filter(p => (p.username || '').toLowerCase().includes(q) || (p.email || '').toLowerCase().includes(q))
+          : others;
+
+        if (list.length === 0) {
+          dialogsList.innerHTML = '<div class="px-4 py-8 text-xs text-[#8e9299] text-center">Пока нет других пользователей</div>';
+        } else {
+          list.forEach(p => {
+            dialogsList.appendChild(renderContactRow(p, p.bio || p.email || 'Пользователь'));
+          });
+        }
+        return;
+      }
+
+      // Фильтр "Все": Избранное + активные диалоги (а если диалогов ещё нет — подсказка или список людей)
+      dialogsList.appendChild(
+        renderContactRow(
+          saved,
+          lastSavedMsg ? lastSavedMsg.content : 'Личные заметки',
+          lastSavedMsg ? formatTime(lastSavedMsg.created_at) : '',
+          true
+        )
+      );
+
+      const filteredDialogs = q
+        ? activeDialogs.filter(({ profile, lastMsg }) =>
+            (profile.username || '').toLowerCase().includes(q) ||
+            (lastMsg.content || '').toLowerCase().includes(q)
+          )
+        : activeDialogs;
+
+      filteredDialogs.forEach(({ profile, lastMsg }) => {
+        const prefix = lastMsg.user_id === currentUser.id ? 'Вы: ' : '';
+        dialogsList.appendChild(
+          renderContactRow(profile, prefix + lastMsg.content, formatTime(lastMsg.created_at))
+        );
+      });
+
+      if (activeDialogs.length === 0 && others.length > 0 && !q) {
+        const header = document.createElement('div');
+        header.className = 'px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#8e9299] bg-[#1e2025]';
+        header.textContent = 'Все пользователи';
+        dialogsList.appendChild(header);
+        others.forEach(p => {
+          dialogsList.appendChild(renderContactRow(p, p.bio || p.email || 'Начать чат'));
+        });
+      }
+    }
+
+    searchInput.addEventListener('input', renderSidebarLists);
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      renderSidebarLists();
+    });
+
+    function isMessageForCurrentChat(msg) {
+      if (!currentUser || !selectedPeer) return false;
+      const me = currentUser.id;
+      const peer = selectedPeer.id;
+      if (me === peer) return msg.user_id === me && msg.receiver_id === me;
+      return (
+        (msg.user_id === me && msg.receiver_id === peer) ||
+        (msg.user_id === peer && msg.receiver_id === me)
+      );
+    }
+
+    function appendMessageBubble(msg) {
+      const isMe = msg.user_id === currentUser.id;
+      const wrap = document.createElement('div');
+      wrap.className = `flex flex-col max-w-[78%] ${isMe ? 'self-end items-end' : 'self-start items-start'}`;
+
+      wrap.innerHTML = `
+        <div class="px-3.5 py-2 rounded-2xl text-sm break-words shadow ${
+          isMe
+            ? 'bg-[#6c5ce7] text-white rounded-br-sm'
+            : 'bg-[#212329] text-[#f5f5f5] rounded-bl-sm'
+        }">
+          <span>${escapeHTML(msg.content)}</span>
+          <span class="text-[10px] ${isMe ? 'text-purple-200/80' : 'text-[#8e9299]'} ml-2 align-bottom">
+            ${escapeHTML(formatTime(msg.created_at))}
+          </span>
+        </div>
+      `;
+
+      chatBox.appendChild(wrap);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function openChatWith(peer) {
+      selectedPeer = peer;
+      switchSidebarTab('chats');
+      renderSidebarLists();
+
+      emptyChatState.classList.add('hidden');
+      activeChatView.classList.remove('hidden');
+
+      // На мобильных скрываем список и открываем окно чата
+      sidebar.classList.add('hidden');
+      sidebar.classList.remove('flex');
+      chatPane.classList.remove('hidden');
+      chatPane.classList.add('flex');
+
+      peerAvatar.textContent = peer.isSaved ? '★' : getInitial(peer.username);
+      peerAvatar.className = `w-10 h-10 rounded-full ${peer.isSaved ? 'bg-emerald-600' : 'bg-[#6c5ce7]'} flex items-center justify-center font-bold text-sm shrink-0`;
+      peerName.textContent = peer.username;
+      peerSub.textContent = peer.isSaved ? 'Личные заметки' : (peer.bio || peer.email || '');
+
+      const dialogMsgs = allMyMessages.filter(isMessageForCurrentChat);
+      chatBox.innerHTML = '';
+      if (dialogMsgs.length === 0) {
+        chatBox.innerHTML = '<p class="text-xs text-[#8e9299] text-center my-auto">Сообщений пока нет</p>';
+      } else {
+        dialogMsgs.forEach(appendMessageBubble);
+      }
+      messageInput.focus();
+    }
+
+    // Кнопка "Назад" из чата
+    backToListBtn.addEventListener('click', () => {
+      selectedPeer = null;
+      activeChatView.classList.add('hidden');
+      emptyChatState.classList.remove('hidden');
+
+      chatPane.classList.add('hidden');
+      chatPane.classList.remove('flex');
+      sidebar.classList.remove('hidden');
+      sidebar.classList.add('flex');
+
+      renderSidebarLists();
+    });
+
+    function subscribeRealtime() {
+      if (realtimeChannel) db.removeChannel(realtimeChannel);
+
+      realtimeChannel = db.channel('public:messages:tgv2')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
-          renderMessage(payload.new);
+          const msg = payload.new;
+          const involvesMe = msg.user_id === currentUser.id || msg.receiver_id === currentUser.id;
+          if (!involvesMe) return;
+
+          if (!allMyMessages.some(m => m.id === msg.id)) {
+            allMyMessages.push(msg);
+          }
+
+          renderSidebarLists();
+
+          if (isMessageForCurrentChat(msg)) {
+            if (chatBox.children.length === 1 && chatBox.firstElementChild.tagName === 'P') {
+              chatBox.innerHTML = '';
+            }
+            appendMessageBubble(msg);
+          }
         })
         .subscribe();
     }
 
-    async function showChatForUser(user) {
+    async function enterApp(user) {
       currentUser = user;
       authScreen.classList.add('hidden');
-      chatScreen.classList.remove('hidden');
-      currentUserLabel.textContent = `● ${getDisplayName(user)} (${user.email})`;
-      await loadMessages();
+      appShell.classList.remove('hidden');
+      await loadProfilesAndMessages();
       subscribeRealtime();
     }
 
-    function showAuthScreen() {
+    function showAuth() {
       currentUser = null;
+      myProfile = null;
+      allProfiles = [];
+      allMyMessages = [];
+      selectedPeer = null;
       if (realtimeChannel) {
         db.removeChannel(realtimeChannel);
         realtimeChannel = null;
       }
-      chatBox.innerHTML = '';
-      chatScreen.classList.add('hidden');
+      appShell.classList.add('hidden');
       authScreen.classList.remove('hidden');
     }
 
@@ -262,25 +845,22 @@
           const { data, error } = await db.auth.signUp({
             email,
             password,
-            options: {
-              data: nickname ? { nickname } : {}
-            }
+            options: { data: nickname ? { nickname } : {} }
           });
           if (error) throw error;
-
           if (data.session) {
-            await showChatForUser(data.user);
+            await enterApp(data.user);
           } else {
-            authInfo.textContent = 'Аккаунт создан! Проверь почту для подтверждения или войди, если подтверждение отключено.';
+            authInfo.textContent = 'Аккаунт создан! Подтверди почту или войди, если подтверждение отключено.';
             authInfo.classList.remove('hidden');
           }
         } else {
           const { data, error } = await db.auth.signInWithPassword({ email, password });
           if (error) throw error;
-          await showChatForUser(data.user);
+          await enterApp(data.user);
         }
       } catch (err) {
-        authError.textContent = err.message || 'Ошибка авторизации';
+        authError.textContent = err.message || 'Ошибка входа';
         authError.classList.remove('hidden');
       } finally {
         authSubmitBtn.disabled = false;
@@ -289,40 +869,38 @@
 
     logoutBtn.addEventListener('click', async () => {
       await db.auth.signOut();
-      showAuthScreen();
+      showAuth();
     });
 
     messageForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
-
+      if (!currentUser || !selectedPeer) return;
       const text = messageInput.value.trim();
       if (!text) return;
 
       messageInput.value = '';
-      const username = getDisplayName(currentUser);
+      const senderName = myProfile?.username || currentUser.user_metadata?.nickname?.trim() || currentUser.email.split('@')[0];
 
       const { error } = await db
         .from('messages')
         .insert([{
-          username,
+          username: senderName,
           content: text,
-          user_id: currentUser.id
+          user_id: currentUser.id,
+          receiver_id: selectedPeer.id
         }]);
 
       if (error) {
-        console.error('Ошибка отправки:', error);
-        alert('Не удалось отправить сообщение: ' + error.message);
+        alert('Не удалось отправить: ' + error.message);
       }
     });
 
-    // Проверяем текущую сессию при загрузке страницы
     (async () => {
       const { data: { session } } = await db.auth.getSession();
       if (session?.user) {
-        await showChatForUser(session.user);
+        await enterApp(session.user);
       } else {
-        showAuthScreen();
+        showAuth();
       }
     })();
   </script>

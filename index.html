@@ -3,44 +3,108 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>messng — Прототип мессенджера</title>
+  <title>messng — Авторизация и чат</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-slate-900 text-white h-screen flex flex-col items-center justify-center p-4">
 
-  <div class="w-full max-w-md bg-slate-800 rounded-2xl shadow-xl flex flex-col h-[85vh] overflow-hidden border border-slate-700">
+  <!-- ЭКРАН АВТОРИЗАЦИИ -->
+  <div id="authScreen" class="w-full max-w-md bg-slate-800 rounded-2xl shadow-xl p-6 border border-slate-700 space-y-5">
+    <div>
+      <h1 class="font-bold text-2xl">messng</h1>
+      <p id="authSubtitle" class="text-sm text-slate-400 mt-1">Войди в аккаунт, чтобы открыть чат</p>
+    </div>
+
+    <!-- Переключатель Вход / Регистрация -->
+    <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-700">
+      <button id="tabLogin" type="button" class="py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white transition cursor-pointer">
+        Вход
+      </button>
+      <button id="tabSignup" type="button" class="py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition cursor-pointer">
+        Регистрация
+      </button>
+    </div>
+
+    <form id="authForm" class="space-y-4">
+      <div id="nicknameField" class="hidden">
+        <label class="block text-xs text-slate-400 mb-1">Имя в чате</label>
+        <input
+          id="nicknameInput"
+          type="text"
+          placeholder="Например, Alex"
+          class="w-full bg-slate-700 px-4 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+        />
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Email</label>
+        <input
+          id="emailInput"
+          type="email"
+          required
+          placeholder="you@example.com"
+          class="w-full bg-slate-700 px-4 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+        />
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Пароль (минимум 6 символов)</label>
+        <input
+          id="passwordInput"
+          type="password"
+          required
+          minlength="6"
+          placeholder="••••••••"
+          class="w-full bg-slate-700 px-4 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+        />
+      </div>
+
+      <p id="authError" class="text-xs text-rose-400 hidden"></p>
+      <p id="authInfo" class="text-xs text-emerald-400 hidden"></p>
+
+      <button
+        id="authSubmitBtn"
+        type="submit"
+        class="w-full bg-indigo-600 hover:bg-indigo-500 py-2.5 rounded-xl font-medium text-sm transition cursor-pointer"
+      >
+        Войти
+      </button>
+    </form>
+  </div>
+
+  <!-- ЭКРАН ЧАТА -->
+  <div id="chatScreen" class="hidden w-full max-w-md bg-slate-800 rounded-2xl shadow-xl flex flex-col h-[85vh] overflow-hidden border border-slate-700">
     
     <!-- Шапка чата -->
-    <div class="p-4 bg-slate-800 border-b border-slate-700 flex justify-between items-center">
-      <div>
-        <h1 class="font-bold text-lg">messng</h1>
-        <p class="text-xs text-emerald-400">● Online (Realtime)</p>
+    <div class="p-4 bg-slate-800 border-b border-slate-700 flex justify-between items-center gap-2">
+      <div class="min-w-0">
+        <h1 class="font-bold text-lg leading-tight">messng</h1>
+        <p id="currentUserLabel" class="text-xs text-emerald-400 truncate">● Online</p>
       </div>
-      <input 
-        id="usernameInput" 
-        type="text" 
-        placeholder="Твое имя" 
-        class="bg-slate-700 text-sm px-3 py-1.5 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 w-32"
-      />
+      <button
+        id="logoutBtn"
+        type="button"
+        class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0"
+      >
+        Выйти
+      </button>
     </div>
 
     <!-- Окно сообщений -->
-    <div id="chatBox" class="flex-1 p-4 overflow-y-auto space-y-3 flex flex-col">
-      <!-- Сообщения появятся здесь -->
-    </div>
+    <div id="chatBox" class="flex-1 p-4 overflow-y-auto space-y-3 flex flex-col"></div>
 
     <!-- Панель ввода -->
     <form id="messageForm" class="p-3 bg-slate-800 border-t border-slate-700 flex gap-2">
-      <input 
-        id="messageInput" 
-        type="text" 
-        placeholder="Написать сообщение..." 
+      <input
+        id="messageInput"
+        type="text"
+        placeholder="Написать сообщение..."
         autocomplete="off"
         class="flex-1 bg-slate-700 px-4 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
       />
-      <button 
-        type="submit" 
+      <button
+        type="submit"
         class="bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 rounded-xl font-medium text-sm transition cursor-pointer"
       >
         Отправить
@@ -55,15 +119,70 @@
 
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const authScreen = document.getElementById('authScreen');
+    const chatScreen = document.getElementById('chatScreen');
+    const tabLogin = document.getElementById('tabLogin');
+    const tabSignup = document.getElementById('tabSignup');
+    const nicknameField = document.getElementById('nicknameField');
+    const nicknameInput = document.getElementById('nicknameInput');
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const authForm = document.getElementById('authForm');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const authSubtitle = document.getElementById('authSubtitle');
+    const authError = document.getElementById('authError');
+    const authInfo = document.getElementById('authInfo');
+
+    const currentUserLabel = document.getElementById('currentUserLabel');
+    const logoutBtn = document.getElementById('logoutBtn');
     const chatBox = document.getElementById('chatBox');
     const messageForm = document.getElementById('messageForm');
     const messageInput = document.getElementById('messageInput');
-    const usernameInput = document.getElementById('usernameInput');
 
-    usernameInput.value = 'User_' + Math.floor(Math.random() * 1000);
+    let isSignupMode = false;
+    let currentUser = null;
+    let realtimeChannel = null;
+
+    function setAuthMode(signup) {
+      isSignupMode = signup;
+      authError.classList.add('hidden');
+      authInfo.classList.add('hidden');
+
+      if (signup) {
+        tabSignup.className = 'py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white transition cursor-pointer';
+        tabLogin.className = 'py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition cursor-pointer';
+        nicknameField.classList.remove('hidden');
+        authSubmitBtn.textContent = 'Зарегистрироваться';
+        authSubtitle.textContent = 'Создай аккаунт, чтобы общаться в чате';
+      } else {
+        tabLogin.className = 'py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white transition cursor-pointer';
+        tabSignup.className = 'py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition cursor-pointer';
+        nicknameField.classList.add('hidden');
+        authSubmitBtn.textContent = 'Войти';
+        authSubtitle.textContent = 'Войди в аккаунт, чтобы открыть чат';
+      }
+    }
+
+    tabLogin.addEventListener('click', () => setAuthMode(false));
+    tabSignup.addEventListener('click', () => setAuthMode(true));
+
+    function getDisplayName(user) {
+      return (
+        user?.user_metadata?.nickname?.trim() ||
+        user?.email?.split('@')[0] ||
+        'User'
+      );
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
 
     function renderMessage(msg) {
-      const isMe = msg.username === usernameInput.value;
+      const myName = getDisplayName(currentUser);
+      const isMe = currentUser && (msg.user_id === currentUser.id || msg.username === myName);
       const wrapper = document.createElement('div');
       wrapper.className = `flex flex-col max-w-[80%] ${isMe ? 'self-end items-end' : 'self-start items-start'}`;
 
@@ -82,12 +201,6 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    function escapeHTML(str) {
-      return str.replace(/[&<>'"]/g, tag => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-      }[tag]));
-    }
-
     async function loadMessages() {
       const { data, error } = await db
         .from('messages')
@@ -103,31 +216,115 @@
       data.forEach(renderMessage);
     }
 
-    db.channel('public:messages')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
-        renderMessage(payload.new);
-      })
-      .subscribe();
+    function subscribeRealtime() {
+      if (realtimeChannel) {
+        db.removeChannel(realtimeChannel);
+      }
+      realtimeChannel = db.channel('public:messages:auth')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+          renderMessage(payload.new);
+        })
+        .subscribe();
+    }
 
-    messageForm.addEventListener('submit', async (e) => {
+    async function showChatForUser(user) {
+      currentUser = user;
+      authScreen.classList.add('hidden');
+      chatScreen.classList.remove('hidden');
+      currentUserLabel.textContent = `● ${getDisplayName(user)} (${user.email})`;
+      await loadMessages();
+      subscribeRealtime();
+    }
+
+    function showAuthScreen() {
+      currentUser = null;
+      if (realtimeChannel) {
+        db.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      chatBox.innerHTML = '';
+      chatScreen.classList.add('hidden');
+      authScreen.classList.remove('hidden');
+    }
+
+    authForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const text = messageInput.value.trim();
-      const user = usernameInput.value.trim() || 'Аноним';
+      authError.classList.add('hidden');
+      authInfo.classList.add('hidden');
+      authSubmitBtn.disabled = true;
 
-      if (!text) return;
-      messageInput.value = '';
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const nickname = nicknameInput.value.trim();
 
-      const { error } = await db
-        .from('messages')
-        .insert([{ username: user, content: text }]);
+      try {
+        if (isSignupMode) {
+          const { data, error } = await db.auth.signUp({
+            email,
+            password,
+            options: {
+              data: nickname ? { nickname } : {}
+            }
+          });
+          if (error) throw error;
 
-      if (error) {
-        alert('Ошибка отправки! Проверь, что выполнил SQL-скрипт в Supabase.');
-        console.error(error);
+          if (data.session) {
+            await showChatForUser(data.user);
+          } else {
+            authInfo.textContent = 'Аккаунт создан! Проверь почту для подтверждения или войди, если подтверждение отключено.';
+            authInfo.classList.remove('hidden');
+          }
+        } else {
+          const { data, error } = await db.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          await showChatForUser(data.user);
+        }
+      } catch (err) {
+        authError.textContent = err.message || 'Ошибка авторизации';
+        authError.classList.remove('hidden');
+      } finally {
+        authSubmitBtn.disabled = false;
       }
     });
 
-    loadMessages();
+    logoutBtn.addEventListener('click', async () => {
+      await db.auth.signOut();
+      showAuthScreen();
+    });
+
+    messageForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const text = messageInput.value.trim();
+      if (!text) return;
+
+      messageInput.value = '';
+      const username = getDisplayName(currentUser);
+
+      const { error } = await db
+        .from('messages')
+        .insert([{
+          username,
+          content: text,
+          user_id: currentUser.id
+        }]);
+
+      if (error) {
+        console.error('Ошибка отправки:', error);
+        alert('Не удалось отправить сообщение: ' + error.message);
+      }
+    });
+
+    // Проверяем текущую сессию при загрузке страницы
+    (async () => {
+      const { data: { session } } = await db.auth.getSession();
+      if (session?.user) {
+        await showChatForUser(session.user);
+      } else {
+        showAuthScreen();
+      }
+    })();
   </script>
 </body>
 </html>

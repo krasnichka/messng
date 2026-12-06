@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>messng — Прототип мессенджера</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-900 text-white h-screen flex flex-col items-center justify-center p-4">
+
+  <div class="w-full max-w-md bg-slate-800 rounded-2xl shadow-xl flex flex-col h-[85vh] overflow-hidden border border-slate-700">
+    
+    <!-- Шапка чата -->
+    <div class="p-4 bg-slate-800 border-b border-slate-700 flex justify-between items-center">
+      <div>
+        <h1 class="font-bold text-lg">messng</h1>
+        <p class="text-xs text-emerald-400">● Online (Realtime)</p>
+      </div>
+      <input 
+        id="usernameInput" 
+        type="text" 
+        placeholder="Твое имя" 
+        class="bg-slate-700 text-sm px-3 py-1.5 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 w-32"
+      />
+    </div>
+
+    <!-- Окно сообщений -->
+    <div id="chatBox" class="flex-1 p-4 overflow-y-auto space-y-3 flex flex-col">
+      <!-- Сообщения появятся здесь -->
+    </div>
+
+    <!-- Панель ввода -->
+    <form id="messageForm" class="p-3 bg-slate-800 border-t border-slate-700 flex gap-2">
+      <input 
+        id="messageInput" 
+        type="text" 
+        placeholder="Написать сообщение..." 
+        autocomplete="off"
+        class="flex-1 bg-slate-700 px-4 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+      />
+      <button 
+        type="submit" 
+        class="bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 rounded-xl font-medium text-sm transition cursor-pointer"
+      >
+        Отправить
+      </button>
+    </form>
+
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://oksuyahrnjnttdnjeigq.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_X1-ZuNRLiZ13QMVygpflIw_iK1e5zsl';
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const chatBox = document.getElementById('chatBox');
+    const messageForm = document.getElementById('messageForm');
+    const messageInput = document.getElementById('messageInput');
+    const usernameInput = document.getElementById('usernameInput');
+
+    usernameInput.value = 'User_' + Math.floor(Math.random() * 1000);
+
+    function renderMessage(msg) {
+      const isMe = msg.username === usernameInput.value;
+      const wrapper = document.createElement('div');
+      wrapper.className = `flex flex-col max-w-[80%] ${isMe ? 'self-end items-end' : 'self-start items-start'}`;
+
+      const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      wrapper.innerHTML = `
+        <span class="text-[11px] text-slate-400 mb-1 px-1">${escapeHTML(msg.username)} • ${time}</span>
+        <div class="px-4 py-2 rounded-2xl text-sm break-words ${
+          isMe ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-slate-700 text-slate-100 rounded-bl-none'
+        }">
+          ${escapeHTML(msg.content)}
+        </div>
+      `;
+
+      chatBox.appendChild(wrapper);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    async function loadMessages() {
+      const { data, error } = await db
+        .from('messages')
+        .select('*')
+        .order('created_at', { ascending: true })
+        .limit(50);
+
+      if (error) {
+        console.error('Ошибка загрузки:', error);
+        return;
+      }
+      chatBox.innerHTML = '';
+      data.forEach(renderMessage);
+    }
+
+    db.channel('public:messages')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+        renderMessage(payload.new);
+      })
+      .subscribe();
+
+    messageForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      const user = usernameInput.value.trim() || 'Аноним';
+
+      if (!text) return;
+      messageInput.value = '';
+
+      const { error } = await db
+        .from('messages')
+        .insert([{ username: user, content: text }]);
+
+      if (error) {
+        alert('Ошибка отправки! Проверь, что выполнил SQL-скрипт в Supabase.');
+        console.error(error);
+      }
+    });
+
+    loadMessages();
+  </script>
+</body>
+</html>
